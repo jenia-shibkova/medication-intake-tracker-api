@@ -1,5 +1,10 @@
 const BaseController = require('../../classes/base.controller');
 const sessionValidationMiddleware = require('../../middlewares/session-validation.middleware');
+const requestValidationMiddleware = require('../../middlewares/request-validation.middleware');
+const {
+  medicationSchema,
+  validateAmounts,
+} = require('../../validators/medication.validator');
 
 class MedicationController extends BaseController {
   constructor(
@@ -38,7 +43,7 @@ class MedicationController extends BaseController {
 
     this.router.delete(
       '/delete',
-      ...sessionValidationMiddleware(
+      sessionValidationMiddleware(
         this.userService,
       ),
       this.deleteMedication,
@@ -46,15 +51,19 @@ class MedicationController extends BaseController {
 
     this.router.put(
       '/update',
-      ...sessionValidationMiddleware(
+      sessionValidationMiddleware(
         this.userService,
       ),
+      requestValidationMiddleware([
+        medicationSchema,
+      ]),
+      validateAmounts,
       this.updateMedication,
     );
 
     this.router.post(
       '/:id',
-      ...sessionValidationMiddleware(
+      sessionValidationMiddleware(
         this.userService,
       ),
       this.getMedicationById,
@@ -62,9 +71,13 @@ class MedicationController extends BaseController {
 
     this.router.post(
       '/',
-      ...sessionValidationMiddleware(
+      sessionValidationMiddleware(
         this.userService,
       ),
+      requestValidationMiddleware([
+        medicationSchema,
+      ]),
+      validateAmounts,
       this.createMedication,
     );
   }
